@@ -22,8 +22,11 @@ export default async function setup(): Promise<() => Promise<void>> {
     return async () => undefined; // reuse externally-started server
   }
 
-  const child: ChildProcess = spawn("pnpm", ["exec", "tsx", "apps/core-api/src/main.ts"], {
-    cwd: REPO_ROOT,
+  // cwd MUST be the app dir: tsx discovers tsconfig.json from cwd, and
+  // core-api's legacy experimentalDecorators setting lives there — from the
+  // repo root, esbuild compiles Nest decorators as ES decorators and crashes.
+  const child: ChildProcess = spawn("pnpm", ["exec", "tsx", "src/main.ts"], {
+    cwd: new URL("apps/core-api", `file://${REPO_ROOT}`).pathname,
     env: {
       ...process.env,
       CORE_API_PORT: new URL(API_URL).port || "3000",
