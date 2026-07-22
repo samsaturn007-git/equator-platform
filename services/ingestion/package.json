@@ -1,0 +1,11 @@
+{
+  "name": "@equator/ingestion-service",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "uv sync --frozen",
+    "lint": "uv run ruff check .",
+    "typecheck": "uv run mypy src",
+    "test": "uv run pytest -q"
+  }
+}
