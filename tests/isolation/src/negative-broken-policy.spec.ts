@@ -10,7 +10,7 @@ import { assertNoLeak, connectAs, setTenant, TENANT_A, TENANT_B } from "./helper
  */
 
 const BROKEN = "true";
-const CORRECT_USING = "tenant_id = current_setting('app.tenant_id', true)::uuid";
+const CORRECT_USING = "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid";
 
 let su: Client;
 let app: Client;

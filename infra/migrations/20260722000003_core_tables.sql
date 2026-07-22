@@ -2,7 +2,7 @@
 
 -- Core schema v1 (PRD-01 §5.2). Every tenant table: RLS ENABLE + FORCE,
 -- policy with USING + WITH CHECK in the soft form
--- current_setting('app.tenant_id', true) — unset GUC → NULL → zero rows
+-- NULLIF(current_setting('app.tenant_id', true), '') — unset OR reset GUC → NULL → zero rows
 -- (fail-closed), asserted by tests/isolation. Phones are NEVER stored raw
 -- here: phone_hash = HMAC-SHA256(phone, per-tenant key); raw values live
 -- only in customers_pii (SEC-07, migration 5).
@@ -33,8 +33,8 @@ CREATE TABLE tenants (
 ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tenants FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON tenants
-  USING (id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (id = current_setting('app.tenant_id', true)::uuid);
+  USING (id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE TRIGGER tenants_updated_at BEFORE UPDATE ON tenants
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
@@ -54,8 +54,8 @@ CREATE TABLE users (
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON users
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX users_tenant_idx ON users (tenant_id);
 CREATE TRIGGER users_updated_at BEFORE UPDATE ON users
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -77,8 +77,8 @@ CREATE TABLE conversations (
 ALTER TABLE conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE conversations FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON conversations
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX conversations_tenant_idx ON conversations (tenant_id);
 CREATE TRIGGER conversations_updated_at BEFORE UPDATE ON conversations
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -101,8 +101,8 @@ CREATE TABLE messages (
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON messages
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX messages_tenant_idx ON messages (tenant_id);
 CREATE INDEX messages_conversation_idx ON messages (conversation_id);
 CREATE TRIGGER messages_updated_at BEFORE UPDATE ON messages
@@ -129,8 +129,8 @@ CREATE TABLE approvals (
 ALTER TABLE approvals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE approvals FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON approvals
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX approvals_tenant_status_idx ON approvals (tenant_id, status);
 CREATE TRIGGER approvals_updated_at BEFORE UPDATE ON approvals
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -152,8 +152,8 @@ CREATE TABLE scheduled_jobs (
 ALTER TABLE scheduled_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scheduled_jobs FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON scheduled_jobs
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX scheduled_jobs_due_idx ON scheduled_jobs (run_at) WHERE status = 'scheduled';
 CREATE INDEX scheduled_jobs_tenant_idx ON scheduled_jobs (tenant_id);
 CREATE TRIGGER scheduled_jobs_updated_at BEFORE UPDATE ON scheduled_jobs
@@ -178,8 +178,8 @@ CREATE TABLE metering_daily (
 ALTER TABLE metering_daily ENABLE ROW LEVEL SECURITY;
 ALTER TABLE metering_daily FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON metering_daily
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX metering_daily_tenant_idx ON metering_daily (tenant_id, date);
 CREATE TRIGGER metering_daily_updated_at BEFORE UPDATE ON metering_daily
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -200,8 +200,8 @@ CREATE TABLE audit_log (
 ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_log FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON audit_log
-  USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
 CREATE INDEX audit_log_tenant_idx ON audit_log (tenant_id, at);
 
 -- ── grants (least privilege; audit_log mutation revoked in migration 4) ─

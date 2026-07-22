@@ -127,8 +127,8 @@ BEGIN
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
     EXECUTE format(
       'CREATE POLICY tenant_isolation ON %I '
-      || 'USING (tenant_id = current_setting(''app.tenant_id'', true)::uuid) '
-      || 'WITH CHECK (tenant_id = current_setting(''app.tenant_id'', true)::uuid)', t);
+      || 'USING (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid) '
+      || 'WITH CHECK (tenant_id = NULLIF(current_setting(''app.tenant_id'', true), '''')::uuid)', t);
     EXECUTE format('CREATE INDEX %I ON %I (tenant_id)', t || '_tenant_idx', t);
     EXECUTE format(
       'CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION set_updated_at()',
