@@ -1,0 +1,24 @@
+# deps
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# builds
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# env & secrets — NEVER commit real env files
+.env
+.env.*
+!.env.example
+
+# tooling
+coverage/
+.DS_Store
+*.log
+
+# obsidian workspace state (packs repo pattern, harmless here)
+.obsidian/workspace*

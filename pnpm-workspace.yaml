@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - services/*
+  - tests/*
+
+# pnpm 10 blocks postinstall scripts by default; allowlist the ones we need.
+onlyBuiltDependencies:
+  - esbuild
+  - "@swc/core"
+  - husky

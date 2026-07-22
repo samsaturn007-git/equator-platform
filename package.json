@@ -1,0 +1,37 @@
+{
+  "name": "equator-platform",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "ci": "turbo run lint typecheck test build",
+    "bootstrap": "bash infra/scripts/bootstrap.sh",
+    "compose:up": "docker compose -f infra/compose/docker-compose.dev.yml up -d --wait",
+    "compose:down": "docker compose -f infra/compose/docker-compose.dev.yml down",
+    "compose:reset": "docker compose -f infra/compose/docker-compose.dev.yml down -v",
+    "db:migrate": "dbmate --migrations-dir infra/migrations --no-dump-schema up",
+    "db:rollback": "dbmate --migrations-dir infra/migrations --no-dump-schema down",
+    "db:new": "dbmate --migrations-dir infra/migrations new",
+    "seed": "tsx infra/scripts/seed.ts",
+    "test:isolation": "pnpm --filter @equator/isolation-tests test",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "@types/node": "^26.1.1",
+    "eslint": "^9.20.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "turbo": "^2.5.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.0",
+    "vitest": "^3.0.5"
+  }
+}

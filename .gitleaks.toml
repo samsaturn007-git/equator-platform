@@ -1,0 +1,10 @@
+# Extends gitleaks default ruleset; see PRD-01 SEC-04.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders only — never allowlist real secrets"
+paths = [
+  '''\.env\.example$''',
+  '''pnpm-lock\.yaml$''',
+]
