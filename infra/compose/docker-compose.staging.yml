@@ -1,0 +1,10 @@
+# STAGING STUB — becomes real when ADR-001 (cloud choice) lands and the
+# staging VM exists (PRD-01 Week 3). Prod-shaped: same services as dev plus
+# the app services as containers, TLS via Caddy/Traefik (PRD-08), secrets
+# injected by Infisical agent — never .env files.
+#
+# Hard rule: separate VMs or at minimum separate compose projects + volumes +
+# credentials per environment. No shared databases across environments.
+
+name: equator-staging
+services: {}

@@ -1,0 +1,7 @@
+# SEC-03: per-service ACL users scoped to tenant-prefixed keys only.
+# Dev passwords — staging/prod values come from Infisical.
+# -@admin strips CONFIG/SHUTDOWN etc.; -@dangerous strips KEYS/FLUSHALL/etc.
+user default on >equator_dev_pw ~* &* +@all
+user core_api on >core_api_dev_pw ~tenant:* &* +@all -@admin -@dangerous
+user wa_gateway on >wa_gateway_dev_pw ~tenant:* &* +@all -@admin -@dangerous
+user ingestion on >ingestion_dev_pw ~tenant:* &* +@all -@admin -@dangerous

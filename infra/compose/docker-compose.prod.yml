@@ -1,0 +1,9 @@
+# PROD STUB — 2 VMs to start (PRD-01 §3.1): app-1 (8 vCPU/16 GB) runs
+# gateway, core-api, dashboard, router, connectors, per-tenant Hermes
+# containers; data-1 (4 vCPU/16 GB/200 GB SSD) runs Postgres, Redis, Qdrant,
+# Neo4j, Redpanda. Deploy = compose pull + up per-service behind the CI
+# manual-approval gate. Encrypted disks; nightly encrypted snapshots
+# (RPO 24h / RTO 4h).
+
+name: equator-prod
+services: {}

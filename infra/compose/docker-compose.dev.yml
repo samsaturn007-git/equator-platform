@@ -1,0 +1,126 @@
+# Equator dev stack (PRD-01 §3). Run from repo root:
+#   docker compose -f infra/compose/docker-compose.dev.yml up -d --wait
+# or simply: pnpm bootstrap
+#
+# Sized for a laptop: ~3–4 GB total. Neo4j is memory-capped; Redpanda runs
+# in dev-container mode.
+
+name: equator-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-equator_dev_pw}
+      POSTGRES_DB: equator_dev
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d equator_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [eq_internal]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ./redis:/usr/local/etc/redis:ro
+      - redisdata:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli --no-auth-warning -a ${REDIS_DEFAULT_PASSWORD:-equator_dev_pw} ping | grep PONG",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [eq_internal]
+
+  redpanda:
+    # arm64-native v24 image; older tags crash under Rosetta on Apple Silicon.
+    image: redpandadata/redpanda:v24.2.18
+    command:
+      - redpanda
+      - start
+      - --mode dev-container
+      - --smp 1
+      - --memory 1G
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://127.0.0.1:19092
+    ports:
+      - "19092:19092"
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [eq_internal]
+    # Topics (FBK-01) are created by infra/scripts/bootstrap.sh via
+    # `rpk topic create` — idempotent, keyed-by-tenant producers.
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    # No healthcheck: the image ships no shell utilities; `--wait` treats a
+    # running container as ready, and the isolation suite probes /healthz.
+    networks: [eq_internal]
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-equator_dev_pw}
+      # Laptop footprint — defaults grab ~2 GB (PRD plan risk #5)
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 256m
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "cypher-shell -u neo4j -p ${NEO4J_PASSWORD:-equator_dev_pw} 'RETURN 1' > /dev/null",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 90s
+    networks: [eq_internal]
+
+networks:
+  # App/data services. Published ports above are for local dev convenience.
+  eq_internal:
+    driver: bridge
+
+  # RESERVED (HRM-03, Phase 1 Week 9): per-tenant Hermes runtime network.
+  # `internal: true` (no default route); an egress proxy allow-lists exactly:
+  #   model-router:8080, guardrail-engine:8081 (in core-api for MVP), retrieval-api:8082
+  # The isolation suite gains a test that curls an external host from inside a
+  # tenant container and asserts failure.
+  # eq_tenant_runtimes:
+  #   driver: bridge
+  #   internal: true
+
+volumes:
+  pgdata:
+  redisdata:
+  redpanda_data:
+  qdrant_data:
+  neo4j_data:
