@@ -118,6 +118,8 @@ jobs:
           key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: pnpm-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
+      - name: Build workspace packages (core-api resolves their dist at runtime)
+        run: pnpm turbo run build --filter=@equator/shared-types --filter=@equator/config
       - name: Install dbmate
         run: |
           sudo curl -fsSL -o /usr/local/bin/dbmate \
