@@ -26,7 +26,8 @@ beforeAll(async () => {
   const base = new URL(REDIS_URL);
   base.username = "isolation_probe";
   base.password = "probe_pw";
-  scoped = createClient({ url: base.toString() });
+  // No reconnects: if auth/teardown races, fail fast instead of hanging the hook.
+  scoped = createClient({ url: base.toString(), socket: { reconnectStrategy: false } });
   await scoped.connect();
 
   await admin.set(`tenant:${TENANT_A.id}:canary`, TENANT_A.canary);
@@ -35,9 +36,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  // Disconnect the scoped client BEFORE deleting its user — DELUSER kills its
+  // connection and a client mid-reconnect makes quit() hang forever.
+  await scoped.disconnect().catch(() => undefined);
   await admin.sendCommand(["ACL", "DELUSER", "isolation_probe"]);
   await admin.quit();
-  await scoped.quit().catch(() => undefined);
 });
 
 describe("SEC-03: Redis tenant key scoping", () => {
