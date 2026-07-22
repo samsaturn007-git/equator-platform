@@ -19,7 +19,7 @@
     "db:rollback": "dbmate --migrations-dir infra/migrations --no-dump-schema down",
     "db:new": "dbmate --migrations-dir infra/migrations new",
     "seed": "tsx infra/scripts/seed.ts",
-    "test:isolation": "pnpm --filter @equator/isolation-tests test",
+    "test:isolation": "pnpm --filter @equator/isolation-tests isolation",
     "prepare": "husky"
   },
   "devDependencies": {

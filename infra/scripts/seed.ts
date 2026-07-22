@@ -7,29 +7,9 @@
  * are impossible under app_user because of the RLS WITH CHECK clauses.
  */
 import "dotenv/config";
-import { createHmac } from "node:crypto";
 import { Client } from "pg";
 import { createClient } from "redis";
-
-export const TENANT_A = {
-  id: "0198c7a0-0000-7000-8000-000000000a01",
-  name: "Cafe Aroma",
-  pack: "restaurant",
-  canary: "AROMA-SECRET-BLEND-9931",
-  ownerPhone: "+919800000001",
-};
-export const TENANT_B = {
-  id: "0198c7a0-0000-7000-8000-000000000b02",
-  name: "Style Studio",
-  pack: "retail",
-  canary: "STYLE-VIP-LIST-4417",
-  ownerPhone: "+919800000002",
-};
-
-/** Dev stand-in for the per-tenant HMAC phone-hash scheme (SEC-07). */
-function phoneHash(tenantId: string, phone: string): string {
-  return createHmac("sha256", `dev-tenant-key-${tenantId}`).update(phone).digest("hex");
-}
+import { phoneHash, TENANT_A, TENANT_B } from "./fixtures";
 
 async function seedTenant(db: Client, t: typeof TENANT_A): Promise<void> {
   await db.query(

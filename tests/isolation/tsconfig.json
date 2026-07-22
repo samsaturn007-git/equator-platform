@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "declaration": false
+  },
+  "include": ["src", "globalSetup.ts", "vitest.config.ts", "../../infra/scripts/fixtures.ts"]
+}

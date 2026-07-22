@@ -1,0 +1,23 @@
+{
+  "name": "@equator/isolation-tests",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "isolation": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@equator/shared-types": "workspace:*",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^26.1.1",
+    "@types/pg": "^8.11.10",
+    "dotenv": "^16.4.7",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "redis": "^4.7.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
