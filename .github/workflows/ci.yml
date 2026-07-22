@@ -42,6 +42,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          enable-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint typecheck test
       - name: Event schema drift check
@@ -68,6 +69,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          enable-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build
 
