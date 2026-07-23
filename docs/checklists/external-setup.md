@@ -14,7 +14,7 @@ Ordered by lead time. Tick + date each item. Source: PRD-00 §6, PRD-02, PRD-06,
 
 - [ ] **Infisical org** (cloud) — structure: `/platform/*` shared secrets, `/tenants/{tenant_id}/*` per-tenant; machine identities per service; 90-day rotation runbook
 - [ ] **Anthropic API key** (Claude Sonnet + Haiku) → `/platform/anthropic/api_key`
-- [ ] **STT vendors for the Week-5 benchmark**: Sarvam AI key + Whisper-large-v3 access (must offer no-retention mode per PRD-08)
+- [x] **Sarvam AI** account + API key (2026-07-23) — in `.env` as `SARVAM_API_KEY`, auth verified. Whisper-large-v3 access still needed for the Week-5 comparison; no-retention mode must be confirmed in writing before real audio (PRD-08). See [ADR-003](../adr/ADR-003-stt-vendor.md)
 - [ ] **Sentry** (free tier) — dashboard + backend DSNs
 - [ ] **Fresh Indian phone number** for the owner-channel WABA (must be unused on WhatsApp)
 
