@@ -1,6 +1,18 @@
 # Equator Platform
 
-Monorepo for the Equator AI MVP — an AI WhatsApp support agent for Indian SMBs with owner-approved drafts. Built from the PRD set in `equator-packs/00-company/prds/` (read PRD-00 first).
+A multi-tenant backend for WhatsApp customer support. The product goal is for a shop owner to review a proposed reply before it reaches the customer. The engineering question is how to keep the conversation, retrieved knowledge and approval tied to the same business.
+
+## Trace the trust boundary
+
+| Start here | What to look for |
+| --- | --- |
+| [WhatsApp gateway](apps/wa-gateway/src/) | How incoming messages enter the system and where provider-specific handling belongs |
+| [Core API](apps/core-api/src/) | How the API assembles the business services |
+| [Infrastructure](infra/) | How the development stack and seed data are brought up |
+
+After bootstrapping the development environment, run `pnpm test:isolation` with the stack running. The two seeded businesses give the tests distinct tenants to check. Read the [tenancy contract](#tenancy-contract) alongside the results.
+
+The [product plans](https://github.com/samsaturn007-git/equator-packs/tree/main/00-company/prds) describe the intended service boundaries. The owner dashboard is currently a localized shell with planned workflows marked in the UI.
 
 ## Prerequisites
 
@@ -27,7 +39,7 @@ pnpm compose:reset    # tear down stack including volumes
 pnpm db:new <name>    # new dbmate migration
 ```
 
-## Layout
+## Service map and target responsibilities
 
 | Path | What | PRD |
 |---|---|---|
@@ -47,7 +59,7 @@ pnpm db:new <name>    # new dbmate migration
 
 Reserved ports: core-api `:3000`, wa-gateway `:3001`, model-router `:8080`, guardrail-engine `:8081` (in core-api for MVP), retrieval-api `:8082`. See `infra/compose/README.md`.
 
-## The tenancy contract (memorize — SEC-01..05)
+## Tenancy contract
 
 1. Every row/vector/node/key/log line carries `tenant_id`; no API path returns data without a tenant scope from auth (`tid` JWT claim).
 2. One Hermes container per tenant.
